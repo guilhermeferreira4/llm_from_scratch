@@ -3,7 +3,7 @@ import tiktoken
 
 class Preprocessing:
     def __init__(self, raw_text, tokenizer=None):
-        self.tokenizer = tiktoken.get_encoding('gpt2') if tokenizer == None else tokenizer
+        self.tokenizer = tiktoken.get_encoding('gpt2') if tokenizer is None else tokenizer
         self.token_ids = self.tokenizer.encode(raw_text)
 
 if __name__ == "__main__":
