@@ -7,7 +7,7 @@ embedding vectors → queries, keys, values → attention weights → context ve
                           (self-attention.py)
 ```
 
-![attention](attention/attention.svg)
+![attention](attention.svg)
 
 ## Files
 
