@@ -35,12 +35,13 @@ class CausalAttention(nn.Module):
         return weights @ V
 
 class MultiHeadAttention(nn.Module):
-    def __init__(self, d_in, d_out, context_length, num_heads, qkv_bias=False):
+    def __init__(self, d_in, d_out, context_length, num_heads, dropout=0, qkv_bias=False):
         super().__init__()
         assert d_out % num_heads == 0, 'd_out must be divisible by num_heads'
 
         self.num_heads = num_heads
         self.W_qkv = nn.Linear(d_in, 3 * d_out, bias=qkv_bias) # 3 tensors of d_in components
+        self.dropout = nn.Dropout(dropout)
         self.out_proj = nn.Linear(d_out, d_out)
         self.register_buffer(
             'mask',
@@ -55,9 +56,11 @@ class MultiHeadAttention(nn.Module):
         
         scores = Q @ K.transpose(-2, -1) / K.shape[-1]**0.5
         scores = scores.masked_fill(self.mask[:context_length, :context_length], -torch.inf)
-        context = torch.softmax(scores, dim=-1) @ V
+        weights = torch.softmax(scores, dim=-1)
+        weights = self.dropout(weights)
+        context = weights @ V
 
-        #  (batch_size, num_heads, context_length, head_dim) -> (batch_size, context_length, d_out)
+        # (batch_size, num_heads, context_length, head_dim) -> (batch_size, context_length, d_out)
         return self.out_proj(context.transpose(1, 2).flatten(2))
 
 if __name__ == "__main__":
