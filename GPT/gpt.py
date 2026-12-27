@@ -49,7 +49,7 @@ class TransformerBlock(nn.Module):
             qkv_bias=cfg['qkv_bias']
         )
         self.ff = FeedForward(cfg)
-        self.norm = [LayerNorm(cfg['emb_dim']) for _ in range(2)]
+        self.norm = nn.ModuleList([LayerNorm(cfg['emb_dim']) for _ in range(2)])
         self.drop_shortcut = nn.Dropout(cfg['drop_rate'])
 
     def forward(self, x):
