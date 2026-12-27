@@ -2,13 +2,13 @@
 
 A large language model built from scratch in Python with PyTorch, one component at a time. The goal is a small GPT-style model that predicts the next token and can be trained to generate text.
 
-The project is a work in progress. It can currently prepare training data and create input embeddings. It doesn't have a model or a training loop yet.
+The project is a work in progress. It has the data preparation, the attention mechanism and a complete GPT model. The model isn't trained yet, so the text it generates is meaningless.
 
 ## Current state
 
 ```
-raw text → token IDs → (input, target) batches → token + positional embeddings
-└──────────── preprocessing/ ────────────────┘   └──────── embedding/ ────────┘
+raw text → token IDs → (input, target) batches        token IDs → GPT model → logits
+└──────────── preprocessing/ ────────────────┘                    └── GPT/ ──┘
 ```
 
 | Component | File | What it does |
@@ -16,8 +16,11 @@ raw text → token IDs → (input, target) batches → token + positional embedd
 | Tokenizer | `preprocessing/preprocessing.py` | `Preprocessing` converts text into token IDs, using the GPT-2 BPE tokenizer from `tiktoken` by default. |
 | Dataset and dataloader | `preprocessing/dataset.py` | `BasicDataset` slides a window of `context_length` tokens over the IDs. Each target is its input shifted one token to the right. `create_dataloader` groups the samples into batches. |
 | Embeddings | `embedding/embedder.py` | `BasicEmbedding` is an `nn.Module` that adds a learnable positional embedding to each token embedding. |
+| Attention | `attention/self_attention.py` | Self-attention, causal attention and multi-head attention. |
+| GPT model | `GPT/gpt.py` | `GPTModel` stacks transformer blocks between the embeddings and an output layer over the vocabulary. |
+| Text generation | `GPT/main.ipynb` | `generate_text` picks the most likely token at each step (greedy decoding). |
 
-Each script has a small example of its own. They aren't connected into a single pipeline yet, and `main.py` is still a placeholder.
+The data pipeline isn't connected to the model yet. `GPTModel` uses `MultiHeadAttention` from `attention/` and has its own embedding layers. `main.py` is still a placeholder.
 
 The repository also includes `the-verdict.txt`, Edith Wharton's short story "The Verdict", as sample text. The code doesn't read it yet.
 
@@ -25,19 +28,25 @@ The repository also includes `the-verdict.txt`, Edith Wharton's short story "The
 
 ```
 llm_from_scratch/
+├── attention/
+│   ├── self_attention.py      # attention modules
+│   └── self_attention.ipynb   # step-by-step notes
 ├── embedding/
-│   └── embedder.py         # token and positional embeddings
+│   └── embedder.py            # token and positional embeddings
+├── GPT/
+│   ├── gpt.py                 # GPT model
+│   └── main.ipynb             # step-by-step notes and text generation
 ├── preprocessing/
-│   ├── __init__.py         # exports Preprocessing
-│   ├── dataset.py          # dataset and dataloader
-│   └── preprocessing.py    # tokenization
-├── main.py                 # placeholder entry point
-├── the-verdict.txt         # sample text
-├── pyproject.toml          # dependencies
-└── uv.lock                 # locked versions
+│   ├── __init__.py            # exports Preprocessing
+│   ├── dataset.py             # dataset and dataloader
+│   └── preprocessing.py       # tokenization
+├── main.py                    # placeholder entry point
+├── the-verdict.txt            # sample text
+├── pyproject.toml             # dependencies
+└── uv.lock                    # locked versions
 ```
 
-More details: [preprocessing](preprocessing/README.md) ([Português](preprocessing/README.pt-BR.md)) and [embedding](embedding/README.md) ([Português](embedding/README.pt-BR.md)).
+More details: [preprocessing](preprocessing/README.md) ([Português](preprocessing/README.pt-BR.md)), [embedding](embedding/README.md) ([Português](embedding/README.pt-BR.md)), [attention](attention/README.md) ([Português](attention/README.pt-BR.md)) and [GPT](GPT/README.md) ([Português](GPT/README.pt-BR.md)).
 
 ## Setup
 
@@ -58,24 +67,26 @@ Run the examples from the project root:
 uv run python preprocessing/preprocessing.py   # token IDs of a sentence
 uv run python preprocessing/dataset.py         # first batch of inputs and targets
 uv run python embedding/embedder.py            # embeddings for random token IDs
+uv run python attention/self_attention.py      # self-attention and causal attention outputs
+uv run python -m GPT.gpt                       # logits from the untrained model
 ```
 
-The first two need an internet connection on their first run, when `tiktoken` downloads the GPT-2 vocabulary.
+The preprocessing and GPT examples need an internet connection on their first run, when `tiktoken` downloads the GPT-2 vocabulary.
 
 ## Roadmap
 
 ### 1. Attention
-- [ ] Scaled dot-product self-attention with trainable query, key and value weights
-- [ ] Causal mask, so a token can't attend to the tokens after it
-- [ ] Dropout on the attention weights
-- [ ] Multi-head attention
+- [x] Scaled dot-product self-attention with trainable query, key and value weights
+- [x] Causal mask, so a token can't attend to the tokens after it
+- [x] Dropout on the attention weights
+- [x] Multi-head attention
 
 ### 2. Model
-- [ ] Layer normalization
-- [ ] Position-wise feed-forward network
-- [ ] Transformer block with residual connections
-- [ ] GPT-style model: embeddings, stacked blocks and an output layer over the vocabulary
-- [ ] Text generation, starting with greedy decoding
+- [x] Layer normalization
+- [x] Position-wise feed-forward network
+- [x] Transformer block with residual connections
+- [x] GPT-style model: embeddings, stacked blocks and an output layer over the vocabulary
+- [x] Text generation, starting with greedy decoding (in the notebook)
 
 ### 3. Training
 - [ ] Load `the-verdict.txt` and split it into training and validation sets
