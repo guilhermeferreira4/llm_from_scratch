@@ -66,15 +66,7 @@ Constrói o modelo uma parte de cada vez:
 
 ## Tamanho do modelo
 
-O modelo tem 162.972.672 parâmetros, cerca de 622 MB em floats de 32 bits. Sem a output layer são 124.375.296, e é daí que vem o nome `GPT_CONFIG_124M`: o GPT-2 reutiliza os pesos do token embedding na output layer (weight tying). O código do weight tying está comentado.
-
-## Problema conhecido
-
-O `TransformerBlock` guarda seus dois módulos `LayerNorm` em uma lista comum do Python, então o PyTorch não os registra. Os pesos deles não são treinados nem salvos, o `model.to(device)` não os move (o modelo falha em uma GPU) e eles não entram na contagem acima. Usar `nn.ModuleList` resolve:
-
-```python
-self.norm = nn.ModuleList([LayerNorm(cfg['emb_dim']) for _ in range(2)])
-```
+O modelo tem 163.009.536 parâmetros, cerca de 622 MB em floats de 32 bits. Sem a output layer são 124.412.160, e é daí que vem o nome `GPT_CONFIG_124M`: o GPT-2 reutiliza os pesos do token embedding na output layer (weight tying). O código do weight tying está comentado.
 
 ## Como usar
 
